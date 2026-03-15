@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BabyLLM — Community Knowledge Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="11" cy="13" r="2.5" fill="currentColor"/>
+                            <circle cx="21" cy="13" r="2.5" fill="currentColor"/>
+                            <path d="M10 20 Q16 25 22 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>BabyLLM</h1>
+                        <span class="tagline">community knowledge</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-mode="chat" onclick="switchMode('chat')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                    Chat
+                </button>
+                <button class="nav-btn" data-mode="teach" onclick="switchMode('teach')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    Teach
+                </button>
+                <button class="nav-btn" data-mode="memory" onclick="switchMode('memory')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Memory
+                </button>
+            </nav>
+
+            <div class="sidebar-stats" id="sidebarStats">
+                <div class="stat-item">
+                    <span class="stat-value" id="statMemories">—</span>
+                    <span class="stat-label">memories</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="statModel">—</span>
+                    <span class="stat-label">model</span>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="health-indicator" id="healthDot">
+                    <span class="dot"></span>
+                    <span id="healthText">Connecting...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Chat Mode -->
+            <section class="mode-panel active" id="panelChat">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="welcome-message">
+                            <div class="welcome-icon">
+                                <svg viewBox="0 0 48 48" fill="none">
+                                    <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2.5"/>
+                                    <circle cx="17" cy="20" r="3" fill="currentColor"/>
+                                    <circle cx="31" cy="20" r="3" fill="currentColor"/>
+                                    <path d="M15 30 Q24 37 33 30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                                </svg>
+                            </div>
+                            <h2>Hello! I'm BabyLLM</h2>
+                            <p>I only know what the community has taught me. Ask me anything — or switch to <strong>Teach</strong> mode to help me learn!</p>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <div class="input-wrapper">
+                            <textarea id="chatInput" placeholder="Ask BabyLLM something..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+                            <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Teach Mode -->
+            <section class="mode-panel" id="panelTeach">
+                <div class="teach-container">
+                    <div class="teach-header">
+                        <h2>Teach BabyLLM</h2>
+                        <p>Share knowledge with the community model. Every fact you teach makes BabyLLM smarter for everyone.</p>
+                    </div>
+
+                    <div class="teach-cards">
+                        <!-- Single Fact -->
+                        <div class="teach-card">
+                            <div class="card-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                <h3>Teach a Fact</h3>
+                            </div>
+                            <textarea id="teachInput" placeholder="e.g. 'Our company was founded in 2019 by Jane Doe in Mumbai. We specialize in AI consulting for healthcare.'"></textarea>
+                            <div class="teach-meta">
+                                <input type="text" id="teachSource" placeholder="Source (optional)" value="community">
+                                <input type="text" id="teachCategory" placeholder="Category (optional)" value="general">
+                            </div>
+                            <button class="action-btn primary" onclick="teachFact()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                Teach
+                            </button>
+                            <div id="teachResult" class="result-msg"></div>
+                        </div>
+
+                        <!-- Bulk Teach -->
+                        <div class="teach-card">
+                            <div class="card-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <h3>Upload Knowledge File</h3>
+                            </div>
+                            <p class="card-desc">Upload a .txt file — each paragraph becomes a separate memory.</p>
+                            <div class="file-upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <span>Click or drag a .txt file here</span>
+                                <input type="file" id="fileInput" accept=".txt,.md,.csv" style="display:none" onchange="uploadFile(this)">
+                            </div>
+                            <div id="uploadResult" class="result-msg"></div>
+                        </div>
+
+                        <!-- Bulk Text -->
+                        <div class="teach-card">
+                            <div class="card-header">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                                <h3>Bulk Teach</h3>
+                            </div>
+                            <p class="card-desc">One fact per line. Great for loading structured knowledge quickly.</p>
+                            <textarea id="bulkInput" placeholder="Fact 1&#10;Fact 2&#10;Fact 3&#10;..."></textarea>
+                            <button class="action-btn primary" onclick="bulkTeach()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                Teach All
+                            </button>
+                            <div id="bulkResult" class="result-msg"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Memory Mode -->
+            <section class="mode-panel" id="panelMemory">
+                <div class="memory-container">
+                    <div class="memory-header">
+                        <h2>Memory Bank</h2>
+                        <p>Everything BabyLLM has learned from the community.</p>
+                        <button class="action-btn secondary" onclick="loadMemories()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+                            Refresh
+                        </button>
+                    </div>
+                    <div class="memory-grid" id="memoryGrid">
+                        <div class="empty-state">
+                            <p>Loading memories...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div class="modal-overlay" id="feedbackModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Was this answer helpful?</h3>
+                <button class="modal-close" onclick="closeFeedback()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="feedback-buttons">
+                    <button class="fb-btn good" onclick="submitFeedback('good')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+                        Good answer
+                    </button>
+                    <button class="fb-btn bad" onclick="showCorrection()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17"/></svg>
+                        Needs correction
+                    </button>
+                </div>
+                <div class="correction-area" id="correctionArea" style="display:none">
+                    <textarea id="correctionInput" placeholder="What's the correct answer?"></textarea>
+                    <button class="action-btn primary" onclick="submitFeedback('correct')">Submit Correction</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
